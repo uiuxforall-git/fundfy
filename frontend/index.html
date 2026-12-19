@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fundfy — AI Co-Founder</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <aside id="side">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"/><path d="M4 10l8-6 8 6"/><path d="M12 20v-6"/><path d="M20 20v-10"/></svg>
+      </span>
+      <span class="brand-text"><strong>Fundfy</strong><small>AI Co-Founder</small></span>
+    </div>
+    <p class="tag">From ideas to execution.<br>From founders to fundable businesses.</p>
+    <nav id="nav" aria-label="Workspaces"></nav>
+    <div class="side-foot">
+      <div id="conn" class="conn"><span class="dot dot-idle"></span><span>Model: checking…</span></div>
+      <p class="side-note">Self-hosted Qwen3-14B + Fundfy LoRA. No commercial API.</p>
+    </div>
+  </aside>
+
+  <main>
+    <header class="topbar">
+      <div>
+        <h1 id="title">Dashboard</h1>
+        <p id="subtitle" class="subtitle">Your connected founder workflow</p>
+      </div>
+      <div class="head-actions">
+        <input id="serverUrl" placeholder="Model server URL" aria-label="Model server URL">
+        <input id="serverKey" placeholder="API key" type="password" aria-label="API key">
+        <button id="saveServer" class="btn btn-ghost">Save &amp; test</button>
+      </div>
+    </header>
+    <section id="view"></section>
+    <div class="dock-spacer"></div>
+  </main>
+</div>
+
+<!-- Voice dock: talk to Fundfy, commands execute actions -->
+<div id="voiceDock" class="voice-dock" role="region" aria-label="Talk to Fundfy">
+  <button id="micBtn" class="mic-btn" aria-label="Talk to Fundfy">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 19v3"/></svg>
+  </button>
+  <div class="voice-meta">
+    <div class="voice-row">
+      <strong id="voiceState">Talk to Fundfy</strong>
+      <div id="wave" class="wave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    </div>
+    <p id="voiceText" class="voice-text">Tap the mic and say: “analyse my startup”, “run the workflow”, “create a task…”, “start a mock meeting”.</p>
+  </div>
+  <label class="voice-toggle" title="Spoken replies">
+    <input type="checkbox" id="voiceToggle" checked>
+    <span>Voice replies</span>
+  </label>
+  <button id="stopSpeak" class="btn btn-ghost btn-sm" hidden>Stop</button>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

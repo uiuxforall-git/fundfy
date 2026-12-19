@@ -1,0 +1,9 @@
+# GPU inference/training (install on GPU machine only)
+torch --index-url https://download.pytorch.org/whl/cu121
+transformers>=4.51
+peft>=0.15
+trl>=0.17
+datasets
+accelerate
+bitsandbytes
+# Optional faster QLoRA: pip install unsloth
