@@ -13,10 +13,17 @@ const saveAll=()=>{store.set("profile",profile);store.set("contacts",contacts);s
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const server=()=>({url:(store.get("serverUrl","")||"").replace(/\/$/,""),key:store.get("serverKey","")});
 async function api(path,body){
- const s=server(); if(!s.url) throw new Error("No model server configured — using builtin-template fallback below.");
- const r=await fetch(s.url+path,{method:"POST",headers:{"Content-Type":"application/json",
-   ...(s.key?{Authorization:"Bearer "+s.key}:{})},body:JSON.stringify(body)});
- const d=await r.json().catch(()=>({})); if(!r.ok) throw new Error(JSON.stringify(d.detail||d));
+ const s=server();
+ // Deployed site: /api/model proxy holds the server URL+key in Vercel env
+ // vars, so every visitor is interconnected without pasting anything.
+ // A manually saved server URL (local/Colab testing) takes precedence.
+ const r=s.url
+  ? await fetch(s.url+path,{method:"POST",headers:{"Content-Type":"application/json",
+      ...(s.key?{Authorization:"Bearer "+s.key}:{})},body:JSON.stringify(body)})
+  : await fetch("/api/model",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({path,payload:body})});
+ const d=await r.json().catch(()=>({}));
+ if(!r.ok) throw new Error(d.detail||d.error||JSON.stringify(d));
  return d;}
 async function ai(path,fallback){
  try{const d=await api(path,{context:profile,input:""});
@@ -504,10 +511,10 @@ function render(){const meta=VIEWS.find(([v])=>v===cur);
  $("#title").textContent=cur;$("#subtitle").textContent=meta?meta[2]:"";nav();renderers[cur]();}
 async function checkConn(){const s=server();$("#serverUrl").value=s.url;$("#serverKey").value=s.key;
  const el=$("#conn");
- if(!s.url){el.innerHTML='<span class="dot dot-warn"></span><span>Model: not connected (builtin templates)</span>';return;}
- try{const r=await fetch(s.url+"/health");const d=await r.json();
+ try{const r=await fetch(s.url?s.url+"/health":"/api/model");const d=await r.json();
+  if(!r.ok)throw new Error(d.error||"not configured");
   el.innerHTML=`<span class="dot ${d.model_loaded?"dot-good":"dot-warn"}"></span><span>Model: ${d.model_loaded?"Qwen loaded":"server up, weights not loaded"}</span>`;}
- catch(e){el.innerHTML='<span class="dot dot-bad"></span><span>Model: unreachable</span>';}}
+ catch(e){el.innerHTML='<span class="dot dot-warn"></span><span>Model: not connected (builtin templates)</span>';}}
 $("#saveServer").onclick=()=>{store.set("serverUrl",$("#serverUrl").value.trim());
  store.set("serverKey",$("#serverKey").value.trim());checkConn();say("Model server settings saved. Checking connection.");};
 render();checkConn();
